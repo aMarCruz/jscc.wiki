@@ -91,7 +91,7 @@ Use the `prefixes` option with `['# ', '### ']` for CoffeeScript linters:
 
 ### #if _DEBUG
 console.log "debug mode"
-### #else
+### #else //###
 console.log "production"
 # #endif
 ```
@@ -101,6 +101,9 @@ Result:
 ```coffee
 console.log "debug mode"
 ```
+
+**Note:**
+The `'//###'` following the `### #endif` is for syntax highlighters, the CoffeeScript compiler (and jscc) are happy without this.
 
 
 ## HTML
