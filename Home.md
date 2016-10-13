@@ -5,6 +5,6 @@ Conditional compilation and variable replacement with all the power of JavaScrip
 ## Read about...
 
 - [Options](Options)
-- [Basic Syntax](Syntax)
+- [Syntax](Syntax)
 - [Keywords](Keywords)
 - [Examples & Tricks](Examples)
