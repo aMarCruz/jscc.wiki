@@ -42,6 +42,6 @@ Minimatch pattern or array of minimatch patterns of files to exclude from the pr
 
 ## More about...
 
-- [Basic Syntax](Syntax)
+- [Syntax](Syntax)
 - [Keywords](Keywords)
 - [Examples & Tricks](Examples)
