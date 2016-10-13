@@ -103,7 +103,7 @@ console.log "debug mode"
 ```
 
 **Note:**
-The `'//###'` following the `### #endif` is for syntax highlighters, the CoffeeScript compiler (and jscc) are happy without this.
+The `'//###'` following the `### #else` is for syntax highlighters, the CoffeeScript compiler (and jscc) are happy without this.
 
 
 ## HTML
