@@ -6,7 +6,8 @@
 
 `[blanks]` - Only spaces, tabs, and form-feeds are allowed before the start of the directive.
 
-`<prefixes>` - Usually a comment, by default `'//'`, `'/*'` and `'<!--'`. **Warning:** see about [Multiline Comments](#multiline-comments).
+`<prefixes>` - Usually a comment, by default `'//'`, `'/*'` and `'<!--'`.<br>
+  **Warning:** see about [Multiline Comments](#multiline-comments).
 
 `#<keyword>` - jscc [keyword](Keywords) preceded by a pound sign.
 
