@@ -24,7 +24,7 @@ String or array of strings with sequences that starts a directive. That is, the 
 
 Set this option to `false` to suppress source map generation.
 
-**Note:** In plugins like [rollup-plugin-jscc](https://github.com/aMarCruz/rollup-plugin-jscc) or [jscc-brunch](https://github.com/aMarCruz/jscc-brunch), this options will take the value given by the main tool (rollup or brunch in those cases).
+**Note:** In plugins like [rollup-plugin-jscc](https://github.com/aMarCruz/rollup-plugin-jscc) or [jscc-brunch](https://github.com/aMarCruz/jscc-brunch), this options will take the value given by the main tool (rollup or brunch in those cases) unless its value is explicitly defined as `false`.
 
 ## More about...
 
