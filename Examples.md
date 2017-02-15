@@ -288,11 +288,10 @@ This is a nice trick:
 //#set _DEBUG 0
 
 /*#if _DEBUG
-//#set _DEBUGOUT 'debugout'
-function debugout (s) {
+function $_DEBUGOUT (s) {
   console.log('DEBUG: %s', s)
 }
-//#elif 0 // */
+//#elif 0 */
 /* global $_DEBUGOUT */
 //#else
 //#set _DEBUGOUT '//'
