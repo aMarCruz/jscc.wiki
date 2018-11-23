@@ -18,7 +18,6 @@ Result:
 console.log('var2')
 ```
 
-
 ## Simple replacement
 
 ```js
@@ -38,11 +37,10 @@ Result:
 let bar = 'foo'.toUpperCase()   // bar = 'FOO'
 let baz = { foo: 'bar' }        // baz = { foo: 'bar' }
 
-console.log('foo')              // outputs 'foo'
-console.log(baz['foo'])         // outputs 'bar'
-console.log(baz.foo)            // outputs 'bar'
+console.log('foo')              // ⇒ 'foo'
+console.log(baz['foo'])         // ⇒ 'bar'
+console.log(baz.foo)            // ⇒ 'bar'
 ```
-
 
 ## Object and Properties
 
@@ -56,11 +54,10 @@ console.log($_OBJ.foo)
 Result:
 
 ```js
-console.log(1)                    // outputs 1
-console.log({"prop":1})           // outputs "[Object object]"?
-console.log({"prop":1}.foo)       // outputs undefined
+console.log(1)                    // ⇒ 1
+console.log({"prop":1})           // ⇒ '{prop: 1}'
+console.log(undefined)            // ⇒ 'undefined'
 ```
-
 
 ## Making your linter happy
 
@@ -69,7 +66,7 @@ console.log({"prop":1}.foo)       // outputs undefined
 //#set _STR 'foo'
 //#if 0
 const $_NUM = 10
-// no need to declare $_STR as this is quoted
+// no need to declare $_STR as this is inside quotes
 //#endif
 let n = $_NUM
 let s = '$_STR'
@@ -104,7 +101,6 @@ console.log "debug mode"
 
 **Note:**
 The `'//###'` following the `### #else` is for syntax highlighters, the CoffeeScript compiler (and jscc) are happy without this.
-
 
 ## HTML
 
@@ -152,7 +148,6 @@ Result:
 </body>
 </html>
 ```
-
 
 ## Performance gains
 
@@ -259,7 +254,7 @@ mylib.doSomething()
 
 ```js
 /*#if process.env.BROWSER
-import mylib from 'browser-lib';
+import mylib from 'browser-lib'
 //#else */
 import mylib from 'node-lib'
 //#endif
@@ -275,9 +270,10 @@ import mylib from 'browser-lib'
 mylib.doSomething()
 ```
 
-...if "BROWSER" is defined in the node.js environment (yes, `process.env` is accesible to the expression).
+...if "BROWSER" is defined in the node.js environment (yes, `process.env` is accesible to expressions).
 
 **Note:**
+
 The line `'//#else */'` don't requires other `'//'` before `'*/'` because any text after `#else` and `#endif` is discarded.
 
 ## Hidding Debug Output
@@ -285,14 +281,10 @@ The line `'//#else */'` don't requires other `'//'` before `'*/'` because any te
 This is a nice trick:
 
 ```js
-//#set _DEBUG 0
-
-/*#if _DEBUG
-function $_DEBUGOUT (s) {
-  console.log('DEBUG: %s', s)
-}
-//#elif 0 */
-/* global $_DEBUGOUT */
+//#if _DEBUG
+//#set _DEBUGOUT = 'console.log'
+//#elif 0
+const $_DEBUGOUT = console.log
 //#else
 //#set _DEBUGOUT '//'
 //#endif
@@ -300,14 +292,19 @@ function $_DEBUGOUT (s) {
 $_DEBUGOUT('Ops!')
 ```
 
-Result:
+Result with _DEBUG:
+
+```js
+console.log('Ops!')
+```
+
+Result without _DEBUG:
 
 ```js
 //('Ops!')
 ```
 
-:)
-
+:smiley:
 
 ## More about...
 

@@ -1,17 +1,14 @@
-## Basic Syntax
-
 ```
-[blanks]<prefixes>#<keyword>[<space>[<expresion>]][//[jscc-comment]]
+[whitespace]<prefix>#<keyword>[<space>[<expresion>]][//[jscc-comment]]
 ```
 
-`[blanks]` - Only spaces, tabs, and form-feeds are allowed before the start of the directive.
+`[whitespace]` - Only zero or more spaces, tabs, and form-feeds are allowed before the start of the directive.
 
-`<prefixes>` - Usually a comment, by default `'//'`, `'/*'` and `'<!--'`.<br>
-  **Warning:** see about [Multiline Comments](#multiline-comments).
+`<prefix>` - Usually the start of a comment, see more in [Starting a directive](#starting-a-directive).
 
-`#<keyword>` - jscc [keyword](Keywords) preceded by a pound sign.
+`#<keyword>` - one of the jscc [keywords](Keywords).
 
-`<space>` - Space or tab. Only required if the line has any text following the keyword.
+`<space>` - One or more spaces or tabs. Only required if the line has any text following the keyword.
 
 `<expression>` - Ignored for `else` and `endif`, required for others keywords.
 
@@ -21,41 +18,47 @@ Directives must start in its own line and cannot spawn multiple lines, the end o
 
 The sequence of characters starting jscc directives can be [configured](Options#prefixes).
 
-### Example
-
-```js
-//#set _DEBUG = 1           // this is a jscc comment
-
-/*#if _DEBUG                // closing this multiline comment */
-    //#if process.env.devmode === 'production'
-    //#set _DEBUG 0         // the `=` is optional
-    //#else                 anything after `#else` or `#endif` is ignored
-/* eslint-disable no-console */
-console.log('Debug mode on.')
-    //#endif
-//#endif _DEBUG             '_DEBUG' is ignored
-```
-
 ## Starting a directive
 
 You open a jscc directive with a (configurable) sequence of characters after the first optional spaces and before the pound sign (`#`) of the directive.
-It sequence defaults to `['//', '/*', '<!--']`, that works fine with highlighters of JavaScript-like code (including C#), but you can use them in any source as long as jscc runs before the compiler.
+
+The predefined sequences are `['//', '/*', '<!--']`, which work fine with highlighters of html or JavaScript-like code (including C#), but you can use them in other file types as long as jscc is run before any compiler.
 
 The directive ends at the end of the line (Unix, Mac, or Windows).
 
 Once evaluated, the line containing the directive is removed.
 
+### Example
+
+```js
+//#set _DEBUG = process.env.NODE_ENV !== 'production'
+
+//#if _DEBUG
+console.log('Debug mode on.')
+//#else
+console.log('Debug mode off.')
+//#endif
+```
+
+The directive of the first line defines the _DEBUG memvar using an expression.
+
+The following directive checks the value of `_DEBUG` and, if it is falsy, removes the following line, if not, the line between the `#else` and the `#endif` is removed.
 
 ## Multiline comments
 
-You can use multiline comments, but jscc don't know about that, so it is necessary to set the closing sequence in a jscc comment like this (for JS):
+You can use multi-line comments, but jscc is language agnostic and don't know about that, so it is necessary to set the closing sequence in the jscc comment, like this for JS:
 
 ```js
 /*#if _FOO //*/
 ```
 
-This is too verbose, I know (and do not recommended it), but avoids having complex rules and parsers in jscc. Also, allows do some tricks like [hide blocks](#hidden-blocks).
+...or like this in HTML:
 
+```html
+<!--#if _FOO //-->
+```
+
+I know this is verbose, but avoids having complex rules in jscc. Perhaps in a future version this restriction can be removed.
 
 ## Variable names (varnames)
 
@@ -74,15 +77,10 @@ There's two predefined varnames that you can use like any other:
 
 This is the filename of the file being processed, relative to the current working directory, with path separators normalized to `'/'`.
 
-Its value is readonly.
-
 #### `_VERSION`
 
-You can set the value of this varname through the `option.values` passed to the plugin.
-If not, this holds the value of `version` in the `package.json` file found in the current working directory or some level up, read once during plugin initialization.
-
-Its value is not readonly, but is resetted in each file change.
-
+You can set a string value for this varname through the `option.values` passed to jscc.
+If not, it will take the value of the `version` property in the first `package.json` file that is in the current working directory or in a higher level directory.
 
 ## Variable substitution
 
@@ -103,37 +101,68 @@ To the right, the implicit delimiter is any character except underscore, digits,
 The replacement skips non-existent varnames and property identifiers, so this does not works:
 
 ```js
-// not replaced, 'b' is not a delimiter and jscc see `$_BARbaz` here
-let s = 'foo$_BARbaz'
+//#set _BAR = 'bar'
+let s = 'foo$_BARbaz'   // not replaced, 'b' is not a delimiter
 ```
 
-### Objects
+### Date and RegExp
 
-Objects are handled in a special way. If you follow the object's name with an existing property, this is replaced with the property value.
-If you omit the property, or it not exists, the ouput is the same from `JSON.stringify`:
+Date instances are replaced with its JSON representation or 'NaN' if the date is invalid, RegExp instances are replaced with its source property:
 
 ```js
-//#set _OBJ = { tag: 1 }
-let s = _OBJ.tag                // s = 1
-let o = _OBJ                    // o = {"tag":1}
-let x = _OBJ.foo                // x = {"tag":1}.foo
+//#set _D1 new Date(Date.UTC(2018,1,1))
+//#set _D2 new Date(NaN)
+console.log(new Date('$_D1').toUTCString()) // ⇒ 'Thu, 01 Feb 2018 00:00:00 GMT'
+console.log(new Date('$_D2').toUTCString()) // ⇒ 'Inavlid Date'
+
+//#set _R new RegExp(/.*/g)
+console.log(/$_R/g)                         // ⇒ 'Inavlid Date'
 ```
 
-Only root (first level) properties are recognized and their names cannot contains the character `'$'`.
+As you can see, the flags of the regexes are lost in the output.
 
-Other object, including arrays, are replaced with their `JSON.stringify` result.
+### Objects and Arrays
 
+Objects are handled in a special way.
+
+- If you follow the object's name with one or more properties, chained by dots, they will be replaced with the value of the last property.
+- The replacement stops with the first primitive value found in the property chain (including `undefined`).
+- If you omit the properties, or the last property is an object, its ouput is the same as the `JSON.stringify` method:
+
+```js
+//#set _OBJ = { foo: { bar: 'Bar' } }
+
+console.log('$_OBJ')                // ⇒ '{"foo":{"bar":"Bar"}}'
+console.log('$_OBJ.foo')            // ⇒ '{"bar":"Bar"}'
+console.log('$_OBJ.foo.bar')        // ⇒ 'Bar'
+console.log('$_OBJ.foo.bar.baz')    // ⇒ 'Bar.baz'
+console.log('$_OBJ.bar')            // ⇒ 'undefined'
+```
+
+For properties to be recognized, its names cannot contain the character `'$'`.
+
+You must also use dot notation for array elements:
+
+```js
+//#set _ARR = ['foo', 'bar']
+
+console.log('$_ARR')                // ⇒ '["foo","bar"]'
+console.log('$_ARR.0')              // ⇒ 'foo'
+console.log('$_ARR.1')              // ⇒ 'bar'
+console.log('$_ARR.2')              // ⇒ 'undefined'
+console.log('$_ARR[0]')             // ⇒ '["foo","bar"][0]'
+```
 
 ## Expressions
 
-Expressions in jscc are simple JavaScript and has simple rules:
+Expressions in jscc are simple JavaScript and has similar rules:
 
-- Expressions are evaluated in the context of the jscc variables (shallow copy of `options.values`)
-- Non-defined varnames are replaced with the `undefined` value
-- Varnames inside quotes or regexes are not evaluated
+- Expressions are evaluated in the context of the jscc variables (a shallow copy of `options.values`).
+- Non-defined varnames are replaced with the `undefined` value.
+- Varnames in quoted strings or in regexes are not evaluated.
 - Expressions are not transpiled, use the native JS supported by your environment.
 
-You don't need prefix the varnames with `this` as jscc does it for you and if a variable is not in `this` but exists in the `global` object (at compile-time), the later is used.
+You don't need prefix the varnames with `this.` as jscc does it for you. If the varname does not exists in `this`, it is prefixed with `global.`.
 
 Examples:
 
@@ -142,24 +171,23 @@ Examples:
 //#set _BAR = _FOO === 'FOOBAR' ? 'Yes' : 'No'
 //#set _BAZ = '_BAR'
 
-console.log('$_BAR')             // print `yes`
-console.log('$_BAZ')             // print `_BAR`
+console.log('$_BAR')             // ⇒ `yes`
+console.log('$_BAZ')             // ⇒ `_BAR`
 ```
 
 Unlike the C preprocessor, jscc variables are fully dynamics:
 
 ```js
 //#set _FOO = 1
-//#set _BAR = 2
-//#set _BAZ = _FOO + _BAR
-//---> now, _BAZ value is 3
-//#set _FOO = /abc/
-//---> _FOO was redefined, _BAZ remains 3
+//#set _BAR = _FOO + 2
 
-let foo = $_BAZ                  // foo = 3
-let baz = $_FOO.test('abc')      // baz = /abc/.test('abc')
+console.log($_BAR)              // ⇒ 3
+
+//#set _FOO = 5
+
+console.log($_FOO)              // ⇒ 5
+console.log($_BAR)              // ⇒ 3
 ```
-
 
 ## Hidden blocks
 
@@ -176,12 +204,12 @@ function () {
 }
 ```
 
-jscc has a feature that allows you hide one block:
+jscc has a feature that allows you hide the block:
 
 ```js
 /*#ifdef _MODULES
 export default
-//#else // */
+//#else */
 module.exports =
 //#endif
 function () {
@@ -191,16 +219,14 @@ function () {
 
 Solved.
 
-**How works?**
+### How it works?
 
-The above code works because the predefined opening sequences of directives is `//` and `/*`, but the only closing sequences is another `//` or the end of line.
-So, from the jscc perpective, the first `/*` becomes the same as `//` and the directive ends with the second `//`, the staring of the jscc own comment.
+The above code works because the predefined opening characters includes `/*` and to jscc it is the same as `//` (or any defined prefix), but for JavaScript it is an unclosed multi-line comment. It's up the third line where this JS comment closes.
 
-From there, all works as expected, if `_MODULES` is to trueish, the line with `export default` is included, if not, `module.exports =` is.
-The `*/` closing the multiline comment is not seen by jscc.
+Leaving the JS behavior aside, jscc works as expected, if `_MODULES` is to trueish, the line with `export default` is preserved, if not, `module.exports =` is.
+The `*/` closing the multiline comment, as anything following an `#else`, is ignored by jscc.
 
-\* _The space inside `"// */"` is for the preview of my editor ([VS Code](https://code.visualstudio.com/)), jscc does not require it._
-
+From the jscc perspective, the second example is functionally identical to the first.
 
 ## More about...
 

@@ -1,6 +1,6 @@
-# jscc preprocessor
+# jscc
 
-Conditional compilation and variable replacement with all the power of JavaScript expressions.
+The JavaScript preprocessor for conditional comments and variable replacement in text files
 
 ## Read about...
 
@@ -8,3 +8,4 @@ Conditional compilation and variable replacement with all the power of JavaScrip
 - [Syntax](Syntax)
 - [Keywords](Keywords)
 - [Examples & Tricks](Examples)
+- [Migrating to v1.0](Migrating)
