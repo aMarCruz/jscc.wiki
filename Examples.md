@@ -1,14 +1,14 @@
 ## Basic usage
 
 ```js
-//#set _VAR2 1
+//#set _VAR2 = 1
 
 //#if _VAR1
 console.log('var1')
 //#elif _VAR2
 console.log('var2')
 //#else
-  //#error Please set _VAR1 or _VAR2
+  //#error 'Please set _VAR1 or _VAR2'
 //#endif
 ```
 
@@ -18,10 +18,10 @@ Result:
 console.log('var2')
 ```
 
-## Simple replacement
+## Simple Replacement
 
 ```js
-//#set _FOO 'foo'
+//#set _FOO = 'foo'
 
 let bar = '$_FOO'.toUpperCase()
 let baz = { $_FOO: 'bar' }
@@ -45,7 +45,7 @@ console.log(baz.foo)            // ⇒ 'bar'
 ## Object and Properties
 
 ```js
-//#set _OBJ { prop: 1 }
+//#set _OBJ = { prop: 1 }
 console.log($_OBJ.prop)
 console.log($_OBJ)
 console.log($_OBJ.foo)
@@ -62,8 +62,8 @@ console.log(undefined)            // ⇒ 'undefined'
 ## Making your linter happy
 
 ```js
-//#set _NUM 10
-//#set _STR 'foo'
+//#set _NUM = 10
+//#set _STR = 'foo'
 //#if 0
 const $_NUM = 10
 // no need to declare $_STR as this is inside quotes
@@ -84,7 +84,7 @@ let s = 'foo'
 Use the `prefixes` option with `['# ', '### ']` for CoffeeScript linters:
 
 ```coffee
-# #set _DEBUG true
+# #set _DEBUG = true
 
 ### #if _DEBUG
 console.log "debug mode"
@@ -104,12 +104,12 @@ The `'//###'` following the `### #else` is for syntax highlighters, the CoffeeSc
 
 ## HTML
 
-The start sequence of HTML comments is a predefined prefix, but you need the `'//'` before the closing `'-->'`.
+The starting sequence of HTML comments is a predefined prefix, but you need the `'//'` before the `'-->'`.
 
 ```html
-<!--#set _DEBUG 1 //-->
-<!--#set _TITLE 'My App' //-->
-<!--#set _SUFFIX new Date().toISOString().replace(/\D/, '').substr(0, 14) //-->
+<!--#set _DEBUG = 1 //-->
+<!--#set _TITLE = 'My App' //-->
+<!--#set _SUFFIX = new Date().toISOString().replace(/\D/, '').substr(0, 14) //-->
 <!DOCTYPE html>
 <!--
   $_TITLE
@@ -149,9 +149,9 @@ Result:
 </html>
 ```
 
-## Performance gains
+## Performance Gains
 
-Assume you have a global file `src/_types.js`:
+Assume you have this src/_types.js file:
 
 ```js
 // src/_types.js
@@ -190,7 +190,7 @@ function parse () {
 }
 ```
 
-...and you are using [rollup](http://rollupjs.org/) with [rollup-plugin-jscc](https://github.com/aMarCruz/rollup-plugin-jscc) and this is your config:
+...and you are using [rollup](http://rollupjs.org/) with [rollup-plugin-jscc](https://github.com/aMarCruz/rollup-plugin-jscc) and this config:
 
 ```js
 // rollup.config.js
@@ -205,13 +205,13 @@ export default {
 }
 ```
 
-then you make the hard part...
+make the hard part:
 
 ```bash
 rollup -c -o dist/parser.js
 ```
 
-Now, as a result of your efforts you've won this clean, beautiful and performant code:
+As a result of your efforts, you've won this clean, beautiful and performant code:
 
 ```js
 /*
@@ -276,7 +276,7 @@ mylib.doSomething()
 
 The line `'//#else */'` don't requires other `'//'` before `'*/'` because any text after `#else` and `#endif` is discarded.
 
-## Hidding Debug Output
+## Hiding Debugging Output
 
 This is a nice trick:
 
@@ -284,7 +284,7 @@ This is a nice trick:
 //#if _DEBUG
 //#set _DEBUGOUT = 'console.log'
 //#elif 0
-const $_DEBUGOUT = console.log
+const $_DEBUGOUT = console.log // for linters
 //#else
 //#set _DEBUGOUT '//'
 //#endif
@@ -305,9 +305,3 @@ Result without _DEBUG:
 ```
 
 :smiley:
-
-## More about...
-
-- [Options](Options)
-- [Syntax](Syntax)
-- [Keywords](Keywords)
